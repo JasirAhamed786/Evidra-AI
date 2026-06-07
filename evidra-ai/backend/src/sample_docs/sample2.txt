@@ -1,0 +1,5 @@
+NetSuite and SAP are mentioned here.
+
+NetSuite supports ERP processes.
+SAP is used for finance operations.
+

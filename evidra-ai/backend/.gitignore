@@ -1,0 +1,10 @@
+node_modules
+
+# Runtime uploads and generated reports
+src/uploads/
+src/reports/
+src/logs/
+
+# Logs
+*.log
+

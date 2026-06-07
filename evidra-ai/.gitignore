@@ -1,0 +1,20 @@
+# Node
+node_modules
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Runtime / generated backend artifacts
+backend/src/uploads/
+backend/src/reports/
+backend/src/logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
