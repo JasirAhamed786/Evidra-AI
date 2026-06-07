@@ -70,7 +70,11 @@ async function extractSystemsFromText({ requestId, chunkText, sourceDocument }) 
     meta: { lastError: lastError?.message || 'Unknown error', sourceDocument },
   });
 
-  return { systems: [] };
+  throw new Error(
+  `All extraction providers failed. Last error: ${
+    lastError?.message || 'Unknown'
+  }`
+);
 }
 
 module.exports = {

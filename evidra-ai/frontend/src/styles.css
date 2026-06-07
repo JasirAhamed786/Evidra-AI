@@ -2,31 +2,170 @@
 @tailwind components;
 @tailwind utilities;
 
-* { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 :root {
   color-scheme: dark;
+
+  --bg-primary: #050816;
+  --bg-secondary: #0f172a;
+  --bg-card: rgba(15, 23, 42, 0.75);
+
+  --border: rgba(255,255,255,0.08);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+
+  --accent-1: #7c3aed;
+  --accent-2: #06b6d4;
+  --accent-3: #ec4899;
 }
 
 html {
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: #020617; /* slate-950 */
+  margin: 0;
+  min-height: 100vh;
+
+  color: var(--text-primary);
+
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(124,58,237,0.18),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at top right,
+      rgba(6,182,212,0.15),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at bottom,
+      rgba(236,72,153,0.12),
+      transparent 30%
+    ),
+    #050816;
+
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.35);
+  background: rgba(124,58,237,0.35);
 }
 
-/* Improve focus visibility across the app */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148,163,184,0.25);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148,163,184,0.45);
+}
+
+/* Focus */
 :focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
-  border-radius: 10px;
+  box-shadow:
+    0 0 0 3px rgba(124,58,237,0.35),
+    0 0 30px rgba(124,58,237,0.2);
+  border-radius: 12px;
 }
 
+/* Glass Cards */
+.glass-card {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 
+  border: 1px solid rgba(255,255,255,0.08);
+
+  box-shadow:
+    0 10px 40px rgba(0,0,0,0.35);
+}
+
+/* Gradient Text */
+.gradient-text {
+  background:
+    linear-gradient(
+      135deg,
+      #c084fc,
+      #60a5fa,
+      #22d3ee
+    );
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Metric Cards */
+.metric-card {
+  background: rgba(15,23,42,0.7);
+  border: 1px solid rgba(255,255,255,0.08);
+
+  backdrop-filter: blur(18px);
+
+  transition: all .25s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 10px 35px rgba(124,58,237,0.15);
+}
+
+/* Buttons */
+.btn-primary {
+  background:
+    linear-gradient(
+      135deg,
+      #7c3aed,
+      #2563eb
+    );
+
+  color: white;
+
+  transition: all .25s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 30px rgba(124,58,237,0.3);
+}
+
+/* Results Cards */
+.system-card {
+  background: rgba(15,23,42,0.72);
+
+  border: 1px solid rgba(255,255,255,0.08);
+
+  transition: all .25s ease;
+}
+
+.system-card:hover {
+  transform: translateY(-4px);
+
+  border-color:
+    rgba(124,58,237,0.4);
+
+  box-shadow:
+    0 12px 30px rgba(124,58,237,0.12);
+}
