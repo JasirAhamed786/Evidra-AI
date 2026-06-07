@@ -89,15 +89,18 @@ async function extractSystems({ requestId, chunkText, sourceDocument }) {
       },
     ],
     generationConfig: {
-      temperature: 0.1,
-      maxOutputTokens: 2048,
-      topK: 40,
-      topP: 0.95,
-    },
+  temperature: 0.1,
+  maxOutputTokens: 8192,
+  responseMimeType: "application/json"
+},
   };
 
   try {
     const resp = await axios.post(url, body, { timeout: 60000 });
+    console.log(
+  "Gemini Finish Reason:",
+  resp?.data?.candidates?.[0]?.finishReason
+);
     const text = resp?.data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
 
     logEvent({
@@ -116,26 +119,45 @@ async function extractSystems({ requestId, chunkText, sourceDocument }) {
       meta: { responseLength: text.length, firstChars: text.substring(0, 200) },
     });
 
-    let parsed;
-    try {
-      parsed = JSON.parse(text);
-    } catch (parseErr) {
-      // Try to extract JSON from markdown or wrapped text
-      let cleanText = text.trim();
-      if (cleanText.startsWith('```json')) {
-        cleanText = cleanText.replace(/```json\n?/, '').replace(/\n?```$/, '');
-      } else if (cleanText.startsWith('```')) {
-        cleanText = cleanText.replace(/```\n?/, '').replace(/\n?```$/, '');
-      }
+   let parsed = { systems: [] };
 
-      const m = cleanText.match(/\{[\s\S]*\}/);
-      if (m) {
-        parsed = JSON.parse(m[0]);
-      } else {
-        logEvent({ event: 'Gemini JSON Parse Failed', requestId, meta: { response: text } });
-        parsed = { systems: [] };
-      }
-    }
+try {
+  let cleanText = (text || '').trim();
+
+  // Remove markdown code fences
+  cleanText = cleanText
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '');
+
+  // Extract JSON object from wrapped text
+  const match = cleanText.match(/\{[\s\S]*\}/);
+
+  if (match) {
+    parsed = JSON.parse(match[0]);
+  } else {
+    parsed = JSON.parse(cleanText);
+  }
+
+  console.log('\n===== PARSED GEMINI OBJECT =====');
+  console.dir(parsed, { depth: null });
+  console.log('================================\n');
+
+} catch (err) {
+  console.error('JSON PARSE ERROR:', err.message);
+  console.error('RAW RESPONSE:', text);
+
+  logEvent({
+    event: 'Gemini JSON Parse Failed',
+    requestId,
+    meta: {
+      error: err.message,
+      response: (text || '').substring(0, 1000),
+    },
+  });
+
+  parsed = { systems: [] };
+}
 
     logEvent({
       event: 'PARSED_GEMINI_RESPONSE',
@@ -146,8 +168,25 @@ async function extractSystems({ requestId, chunkText, sourceDocument }) {
         hasParsed: Boolean(parsed),
       },
     });
+const systems =
+  Array.isArray(parsed?.systems)
+    ? parsed.systems
+    : Array.isArray(parsed?.Systems)
+    ? parsed.Systems
+    : Array.isArray(parsed?.results)
+    ? parsed.results
+    : Array.isArray(parsed?.findings)
+    ? parsed.findings
+    : [];
 
-    const systems = Array.isArray(parsed?.systems) ? parsed.systems : [];
+console.log('===== SYSTEM EXTRACTION DEBUG =====');
+console.log('Parsed Keys:', Object.keys(parsed || {}));
+console.log('Systems Exists:', !!parsed?.systems);
+console.log('Is Array:', Array.isArray(parsed?.systems));
+console.log('System Count:', systems.length);
+console.log('First System:', systems[0]);
+console.log('===================================');
+    
 
     // Ensure systemId exists on each system
     const enrichedSystems = systems.map((s, idx) => ({
